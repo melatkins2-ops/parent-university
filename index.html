@@ -300,7 +300,7 @@ body:not(.puScrolled) .homeBtn,body:not(.puScrolled) .feedbackFab{opacity:0;poin
 .lgChip:hover{border-color:var(--navy)}.lgChip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .lgBands .lgChip{border-radius:12px;padding:9px 14px}.lgBands .lgChip.on{background:#e7f6f2;border-color:#087864;color:#0b6b58}
 .lgHint{margin:16px 0 0;color:#0b6b58;font-weight:700}
-.lgAnswer{outline:none;scroll-margin-top:90px}.lgGreen{color:#087864!important}
+.lgAnswer{outline:none;scroll-margin-top:200px}.lgGreen{color:#087864!important}
 .lgIntro{margin:0 0 18px;color:var(--muted);font-size:1.05rem;max-width:62ch}
 .lgSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .lgCard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
@@ -326,6 +326,23 @@ body:not(.puScrolled) .homeBtn,body:not(.puScrolled) .feedbackFab{opacity:0;poin
 .lgSave{margin-top:16px;background:var(--navy);color:#fff;border-radius:18px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .lgSave>div:first-child{display:flex;flex-direction:column;gap:3px}.lgSave span{color:#d5e1eb}
 .lgHelped{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}.lgHelped span{color:var(--muted)}
+.lgSkill,.lgLesson{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;outline:none;scroll-margin-top:200px}
+.lgSkill h3,.lgLesson h3{display:flex;align-items:center;gap:10px;margin:0;font-size:1.12rem;color:var(--ink)}
+.lgSkill>p,.lgLesson p{margin:0;line-height:1.5}
+.lgCheck{background:#f6f8fa;border-radius:12px;padding:12px 14px}
+.lgSkillOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.lgOpt{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:56px}
+.lgOpt span{color:var(--muted);font-size:.93rem;line-height:1.4}.lgOpt:hover{border-color:#087864}
+.lgOpt.on{border:2px solid #087864;background:#e7f6f2}.lgOpt.on span{color:#0b5a4a}
+.lgSmall{color:var(--muted);font-size:.95rem}
+.lgLesson{border:2px solid #087864}
+.lgLessonGrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.lgLessonGrid ol{margin:0 0 4px;padding-left:20px;line-height:1.55;display:flex;flex-direction:column;gap:5px}
+.lgLabel{font-size:.8rem!important;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0b5a4a;margin:6px 0 4px!important}
+.lgSayBox{background:#e7f6f2;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;align-self:start}
+.lgSay{font-weight:700;font-size:1.05rem;color:#0b3f70}.lgAvoid{color:#7a2e10}
+.lgPracticeNote{background:#fff3df;border-radius:12px;padding:12px 14px;color:#5c2e00!important}
+@media(max-width:900px){.lgLessonGrid{grid-template-columns:1fr}.lgAnswer,.lgSkill,.lgLesson{scroll-margin-top:225px}}
 @media(max-width:900px){.lgSteps{grid-template-columns:1fr}.lgPick{padding:22px 18px}}
 </style>
 </head>
@@ -1103,10 +1120,10 @@ const LG={
     signs:['The teacher or reports show they’re below grade level','Grades don’t match what you see at home','You still aren’t sure after talking with the teacher'],
     ask:'Can you show me [name]’s latest reading and math results and explain what they mean?',eval:false}
 };
-let lgState={concern:'',band:'',es:false,helped:''};
+let lgState={concern:'',band:'',es:false,helped:'',subject:'',skill:''};
 function lgEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function lgPlanText(){const c=LG[lgState.concern],b=lgState.band;if(!c||!b)return '';const band=LG_BANDS.find(x=>x[0]===b)[1];
-  return `Parent University plan: ${c.title} (${band})\n\nTONIGHT\n${c.tonight[b].map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\nTHIS WEEK: note to the teacher\n${c.note}\n\nIF IT KEEPS HAPPENING, ask for more support if:\n${c.signs.map(s=>'- '+s).join('\n')}\nWhat to ask: “${c.ask}”\n\nPRACTICE TOGETHER: 15 minutes, twice a week on Khan Academy (free).\n\nNeed a person? Family Engagement: 616-819-7226`}
+  return `Parent University plan: ${c.title} (${band})\n\nTONIGHT\n${c.tonight[b].map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\nTHIS WEEK: note to the teacher\n${c.note}\n\nIF IT KEEPS HAPPENING, ask for more support if:\n${c.signs.map(s=>'- '+s).join('\n')}\nWhat to ask: “${c.ask}”${(()=>{const k=lgSkill();if(!k)return '\n\nPRACTICE TOGETHER: 15 minutes, twice a week on Khan Academy (free).';const s=lgSubject();const pr=s==='read'?k.practice(b):{links:k.links};return `\n\nTHE SKILL: ${k.label}\nHow school teaches it: ${k.how}\nTry it together:\n${k.steps.map((x,i)=>`${i+1}. ${x}`).join('\n')}\nSay this: ${k.say}\n\nPRACTICE THAT SKILL (15 minutes, twice a week)${pr.links.length?'\n'+pr.links.map(([l,u])=>`- ${l}: ${u}`).join('\n'):''}${pr.note?'\n'+pr.note:''}`})()}\n\nNeed a person? Family Engagement: 616-819-7226`}
 function learnGuideHTML(){
   const c=LG[lgState.concern],b=lgState.band;
   const chip=(attr,val,label,on)=>`<button type="button" class="lgChip${on?' on':''}" ${attr}="${val}" aria-pressed="${on?'true':'false'}">${label}</button>`;
@@ -1116,23 +1133,24 @@ function learnGuideHTML(){
   if(!c||!b){h+=`<p class="lgHint" aria-live="polite">${!c&&!b?'Choose one of each to see your answer.':!c?'Now choose what’s happening.':'Now choose your scholar’s age.'}</p></div></div>`;return h}
   const band=LG_BANDS.find(x=>x[0]===b)[1];
   const note=lgState.es?c.noteEs:c.note;
-  const khan=c.practice.map(s=>LG_KHAN[s][b].map(([l,u])=>`<a class="lgKhan" href="${u}" target="_blank" rel="noopener">${l} <span aria-hidden="true">↗</span></a>`).join('')).join('');
   h+=`</div><div class="lgAnswer" id="lgAnswer" tabindex="-1"><p class="eyebrow lgGreen">YOUR ANSWER · ${band.toUpperCase()}</p><h2>${c.title}: here’s what to do</h2><p class="lgIntro">${c.intro[b]}</p>
   <div class="lgSteps">
    <section class="lgCard"><h3><span class="lgNum">1</span>Tonight · 10 minutes</h3><ol>${c.tonight[b].map(s=>`<li>${s}</li>`).join('')}</ol><p class="lgNotice"><strong>Notice:</strong> ${c.notice}</p></section>
    <section class="lgCard"><h3><span class="lgNum">2</span>This week · talk to the teacher</h3><p>Send a short note. Here are words you can use:</p><div class="lgNote" lang="${lgState.es?'es':'en'}">“${note}”</div><div class="lgBtns"><button type="button" class="lgBtn" data-lg-copy>Copy message</button><button type="button" class="lgBtn ghost" data-lg-lang aria-pressed="${lgState.es?'true':'false'}">${lgState.es?'In English':'En español'}</button></div><p class="lgStatus" aria-live="polite"></p></section>
    <section class="lgCard"><h3><span class="lgNum orange">3</span>If it keeps happening</h3><p>Ask for more support if, after a few weeks:</p><ul>${c.signs.map(s=>`<li>${s}</li>`).join('')}</ul><p><strong>What to ask for:</strong> “${c.ask}”</p>${c.eval?`<button type="button" class="lgLink" data-lg-goto="special">You can also ask about an evaluation →</button>`:''}</section>
   </div>
-  <section class="lgPractice"><div><h3><span class="lgNum green">4</span>Practice together · 15 minutes, twice a week</h3><p>Khan Academy is free, with short lessons and practice that checks answers right away. Sit with your scholar the first few times.</p><ol><li>Open their grade and pick one short lesson or passage.</li><li>Your scholar works; you ask, “How did you know?”</li><li>Stuck? Watch the short video together. Don’t give the answer.</li></ol></div><div class="lgKhanBox"><span>FREE ON KHAN ACADEMY</span>${khan}<small>Spanish: <a href="https://es.khanacademy.org/" target="_blank" rel="noopener">es.khanacademy.org</a></small></div></section>
+  ${lgSkillHTML()}
   <div class="lgSave"><div><strong>Save this plan</strong><span>Keep the steps on your phone or print them.</span></div><div class="lgBtns"><a class="lgBtn gold" href="sms:?&body=${encodeURIComponent(lgPlanText())}">Text it to me</a><a class="lgBtn line" href="mailto:?subject=${encodeURIComponent('My Parent University plan')}&body=${encodeURIComponent(lgPlanText())}">Email it</a><button type="button" class="lgBtn line" data-lg-print>Print</button></div></div>
   <div class="lgHelped"><strong>Did this help?</strong><button type="button" class="lgChip${lgState.helped==='yes'?' on':''}" data-lg-helped="yes">Yes</button><button type="button" class="lgChip${lgState.helped==='no'?' on':''}" data-lg-helped="no">Not yet: talk to a person</button>${lgState.helped==='yes'?'<span>Glad it helped. Come back any time.</span>':lgState.helped==='no'?'<span>Call Family Engagement at <a href="tel:6168197226">616-819-7226</a>. We can walk through this with you, in your language.</span>':''}</div></div></div>`;
   return h;
 }
 function lgRerender(focusAnswer){const y=window.scrollY;renderHelp('learning','',6);window.scrollTo(0,y);if(focusAnswer){const a=document.getElementById('lgAnswer');if(a){a.focus({preventScroll:true});a.scrollIntoView({behavior:'smooth',block:'start'});}}}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-lg-concern],[data-lg-band],[data-lg-copy],[data-lg-lang],[data-lg-print],[data-lg-helped],[data-lg-goto]');if(!t)return;
-  if(t.dataset.lgConcern!==undefined){const had=lgState.concern&&lgState.band;lgState.concern=t.dataset.lgConcern;lgState.helped='';lgRerender(!had&&lgState.band);return}
-  if(t.dataset.lgBand!==undefined){const had=lgState.concern&&lgState.band;lgState.band=t.dataset.lgBand;lgState.helped='';lgRerender(!had&&lgState.concern);return}
+  const t=e.target.closest('[data-lg-subject],[data-lg-skill],[data-lg-concern],[data-lg-band],[data-lg-copy],[data-lg-lang],[data-lg-print],[data-lg-helped],[data-lg-goto]');if(!t)return;
+  if(t.dataset.lgSubject){lgState.subject=t.dataset.lgSubject;lgState.skill='';lgRerender(false);return}
+  if(t.dataset.lgSkill){lgState.skill=t.dataset.lgSkill;lgRerender(false);const l=document.getElementById('lgLesson');if(l){l.focus({preventScroll:true});l.scrollIntoView({behavior:'smooth',block:'start'})}return}
+  if(t.dataset.lgConcern!==undefined){const had=lgState.concern&&lgState.band;if(lgState.concern!==t.dataset.lgConcern){lgState.subject='';lgState.skill=''}lgState.concern=t.dataset.lgConcern;lgState.helped='';lgRerender(!had&&lgState.band);return}
+  if(t.dataset.lgBand!==undefined){const had=lgState.concern&&lgState.band;if(lgState.band!==t.dataset.lgBand)lgState.skill='';lgState.band=t.dataset.lgBand;lgState.helped='';lgRerender(!had&&lgState.concern);return}
   if(t.hasAttribute('data-lg-lang')){lgState.es=!lgState.es;lgRerender(false);return}
   if(t.dataset.lgHelped){lgState.helped=t.dataset.lgHelped;lgRerender(false);return}
   if(t.dataset.lgGoto){activeHelpStep='';renderHelp(t.dataset.lgGoto,'',6);document.getElementById('helpAnswer')?.scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -1142,6 +1160,85 @@ document.addEventListener('click',e=>{
     if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done,fallback)}else fallback();return}
   if(t.hasAttribute('data-lg-print')){const w=window.open('','_blank');if(!w){window.print();return}const body=lgEsc(lgPlanText()).replace(/\n/g,'<br>');w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>My Parent University plan</title><style>body{font-family:Arial,sans-serif;font-size:14pt;line-height:1.5;margin:40px;color:#17324d}</style></head><body>${body}</body></html>`);w.document.close();w.focus();w.print();return}
 });
+/* ---- Skill check, parent lessons and skill-matched practice ---- */
+const KA='https://www.khanacademy.org';
+const LG_READ_COURSE={'2':KA+'/ela/cc-2nd-reading-vocab','3':KA+'/ela/cc-3rd-reading-vocab','4':KA+'/ela/4th-grade-reading-and-vocab','5':KA+'/ela/5th-grade-reading-and-vocab','6':KA+'/ela/new-6th-grade-reading-and-vocabulary','7':KA+'/ela/7th-grade-reading-and-vocabulary','8':KA+'/ela/8th-grade-reading-and-vocabulary','9':KA+'/ela/9th-grade-reading-and-vocabulary','10':KA+'/ela/10th-grade-reading-and-vocabulary'};
+const LG_READ_UNIT_ID={'4':'xe0e52cf20ce2546d','5':'xb350e60168d6e96f','6':'x8ddea1200317e822','7':'x7538838f96af3430','8':'x435b1de09a877dd7','9':'xd45453bfd2ae8614','10':'xd89aabc5d5847a2b'};
+const LG_BAND_GRADES={prek2:['2'],g35:['3','4','5'],ms:['6','7','8'],hs:['9','10']};
+const lgOrd=g=>g+(g==='2'?'nd':g==='3'?'rd':'th');
+function lgReadLinks(band,unit){return LG_BAND_GRADES[band].map(g=>{const id=LG_READ_UNIT_ID[g];
+  if(unit&&id){const slug=unit==='vocab'?`vocabulary-${lgOrd(g)}`:`key-ideas-and-details-${g}`;return [`${lgOrd(g)} grade: ${unit==='vocab'?'Vocabulary':'Key ideas and details'}`,`${LG_READ_COURSE[g]}/${id}:${slug}`]}
+  return [`${lgOrd(g)} grade reading`,LG_READ_COURSE[g]]})}
+const LG_KIDS=['Khan Academy Kids app (ages 2–8)',KA+'/kids'];
+const LG_READ_SKILLS={
+  words:{label:'Figuring out the words',sees:'Stops on words, guesses from the picture or first letter, or skips words.',
+    how:'Schools teach scholars to sound out words: look at each letter or letter group, say its sound, then blend the sounds together.',
+    steps:['Point to a tricky word and cover all but the first part with your finger.','Have them say each sound, then slide the sounds together: “c-a-t… cat.”','Reread the whole sentence so it makes sense again.'],
+    say:'“Tap the sounds, then slide them together.”',avoid:'“Just guess,” or saying the word for them right away.',
+    practice:b=>b==='prek2'?{links:[LG_KIDS,...lgReadLinks('prek2')]}:{links:[],note:'Khan Academy doesn’t teach sounding out for older readers. If your scholar is past 2nd grade and still stuck on words, ask the teacher for a phonics or decoding check. At home, read together from an easy book for 10 minutes a day.'}},
+  fluency:{label:'Reading slowly or losing their place',sees:'Reads word by word, loses their place, or is worn out after a page.',
+    how:'Schools build smooth reading by having scholars reread the same short passage several times. Each read gets faster and more natural.',
+    steps:['Read one short page aloud first while they follow along.','Have them read the same page aloud. Then read it once more.','Point out what got better: “That sounded smoother the second time.”'],
+    say:'“Let’s read it again, like you’re telling a story.”',avoid:'Timing them or saying “hurry up.”',
+    practice:b=>({links:b==='prek2'?[LG_KIDS]:[],note:'The best practice for smooth reading is rereading out loud at home, 10 minutes a day. Khan Academy’s reading courses are better for understanding and word meaning.'})},
+  meaning:{label:'Understanding what they read',sees:'Reads the words fine but can’t tell you what happened or what it was about.',
+    how:'Schools teach scholars to stop and check: who is in it, what happened, and why. Strong readers retell as they go.',
+    steps:['Stop after each page or paragraph.','Ask: “Who was that about? What just happened?”','At the end, have them retell it in two sentences.'],
+    say:'“Tell me what just happened, like you’re telling a friend.”',avoid:'Asking only yes-or-no questions.',
+    practice:b=>({links:b==='prek2'?[LG_KIDS,...lgReadLinks('prek2')]:lgReadLinks(b,'ideas')})},
+  vocab:{label:'Knowing what words mean',sees:'Asks what words mean, or misunderstands because of one word.',
+    how:'Schools teach scholars to use clues in the sentence to figure out a word, then use new words in their own sentences.',
+    steps:['When they hit a new word, reread the sentence around it.','Ask: “What do you think it means here? What clues tell you?”','Use the word once in conversation later that day.'],
+    say:'“What words around it give you a clue?”',avoid:'Telling them to look up every word. It stops the reading.',
+    practice:b=>({links:b==='prek2'?[LG_KIDS,...lgReadLinks('prek2')]:lgReadLinks(b,'vocab')})}
+};
+const M=(c,u)=>KA+'/math/'+c+'/'+u;
+const C1='cc-1st-grade-math',C2='cc-2nd-grade-math',C3='cc-third-grade-math',C4='cc-fourth-grade-math',C5='cc-fifth-grade-math',C6='cc-sixth-grade-math',C7='cc-seventh-grade-math',C8='cc-eighth-grade-math',AL='algebra',GE='geometry';
+const LG_MATH={
+  prek2:{
+    place:{label:'Counting, tens and ones',how:'Schools teach that 34 means 3 tens and 4 ones, using blocks, bundles and drawings.',steps:['Make groups of 10 with spoons, coins or cereal.','Ask: “How many tens? How many ones? So how many in all?”','Write the number together and point to the tens and ones.'],say:'“How many tens do you see?”',avoid:'Counting everything by ones every time.',links:[['1st grade: Place value',M(C1,'cc-1st-place-value')],['2nd grade: Place value',M(C2,'cc-2nd-place-value')]]},
+    addsub:{label:'Adding and subtracting',how:'Schools teach strategies like counting on, making 10, and using a number line before memorizing facts.',steps:['Try 8 + 5: “8 needs 2 more to make 10. Then 3 more is 13.”','Use fingers or a drawn number line. That’s allowed.','Practice a few facts each day in the car or at dinner.'],say:'“Can you make a 10 first?”',avoid:'“You should just know that.”',links:[['1st grade: Addition and subtraction',M(C1,'cc-1st-add-subtract')],['2nd grade: Add and subtract within 20',M(C2,'x3184e0ec:add-and-subtract-within-20')],['2nd grade: Add and subtract within 100',M(C2,'cc-2nd-add-subtract-100')]]},
+    money:{label:'Money, time and measuring',how:'Schools use real coins, clocks and rulers so these skills connect to everyday life.',steps:['Count coins from your pocket together.','Read clock times out loud during the day.','Measure things at home with a ruler or your hands.'],say:'“How much more do we need?”',avoid:'Doing the counting for them.',links:[['2nd grade: Money and time',M(C2,'x3184e0ec:money-and-time')],['2nd grade: Measurement',M(C2,'cc-2nd-measurement-data')]]}
+  },
+  g35:{
+    multdiv:{label:'Multiplication and division',how:'Schools teach multiplication as equal groups and arrays, and use “area models” (boxes split by tens and ones) for bigger problems. Division is shown as sharing into equal groups.',steps:['For 6 × 4, draw 6 rows of 4 dots and count by 4s.','For bigger problems like 23 × 4, split 23 into 20 and 3: 20 × 4 = 80, 3 × 4 = 12, then add: 92.','Practice a few times-table facts each day, not all at once.'],say:'“Can you draw it as groups?”',avoid:'Teaching a shortcut that doesn’t match class without asking the teacher first.',links:[['3rd grade: Intro to multiplication',M(C3,'intro-to-multiplication')],['4th grade: Multiply by 2-digit numbers',M(C4,'multiplying-by-2-digit-numbers')],['5th grade: Multi-digit multiplication and division',M(C5,'multi-digit-multiplication-and-division')]]},
+    fractions:{label:'Fractions',how:'Schools teach fractions as equal parts of a whole and as points on a number line, before rules for adding them.',steps:['Fold a paper or cut a sandwich into equal parts. Name them: “one fourth.”','Ask which is bigger, 1/3 or 1/4, using the folded paper.','Only adding? Check the bottom numbers are the same first.'],say:'“Are the parts the same size?”',avoid:'“Just add the tops and bottoms.”',links:[['3rd grade: Understand fractions',M(C3,'imp-fractions')],['4th grade: Add and subtract fractions',M(C4,'imp-fractions-2')],['5th grade: Add and subtract fractions',M(C5,'imp-fractions-3')]]},
+    decimals:{label:'Decimals',how:'Schools connect decimals to money and fractions: 0.25 is 25 hundredths, like 25 cents.',steps:['Use coins: “How do we write 3 dollars and 40 cents?”','Line up decimal points when adding.','Ask them to say the number out loud the long way: “two and five tenths.”'],say:'“How would you write that in dollars?”',avoid:'Saying “point two five” only. Name the place values.',links:[['4th grade: Understand decimals',M(C4,'imp-decimals')],['5th grade: Add decimals',M(C5,'imp-addition-and-subtraction-3')],['5th grade: Multiply decimals',M(C5,'imp-multiplication-and-division-3')]]},
+    word:{label:'Word problems',how:'Schools teach scholars to picture the story, decide what is being asked, and choose the operation.',steps:['Read it together twice. Then ask: “What is it asking?”','Draw a quick picture or bar for the story.','Estimate the answer first, then check if the final answer makes sense.'],say:'“What’s happening in the story?”',avoid:'Hunting for “key words” like “in all.” They often trick scholars.',links:[['3rd grade: Patterns and problem solving',M(C3,'arithmetic-patterns-and-problem-solving')],['4th grade: Multiply by 1-digit numbers',M(C4,'imp-multiplication-and-division-2')],['5th grade: Algebraic thinking',M(C5,'imp-algebraic-thinking')]]}
+  },
+  ms:{
+    ratios:{label:'Ratios, rates and percents',how:'Schools use tables and “tape diagrams” (bars split into parts) to show how two amounts grow together.',steps:['Use a recipe: “If 2 cups of rice feed 4 people, how much for 8?”','Make a small table with two columns and fill it in together.','For percents, start with 10%: 10% of 60 is 6, so 20% is 12.'],say:'“Can we make a table?”',avoid:'Jumping straight to cross-multiplying without understanding.',links:[['6th grade: Ratios',M(C6,'cc-6th-ratios-prop-topic')],['6th grade: Rates and percentages',M(C6,'x0267d782:cc-6th-rates-and-percentages')],['7th grade: Proportional relationships',M(C7,'cc-7th-ratio-proportion')]]},
+    negatives:{label:'Negative numbers',how:'Schools use a number line and real examples like temperature and money owed.',steps:['Draw a number line from −10 to 10.','Act it out: “It’s −3 degrees and gets 5 degrees warmer. Where are we?”','Check each answer: “Does that make sense on the line?”'],say:'“Which way do we move on the line?”',avoid:'Rules without meaning, like “two negatives make a positive,” too early.',links:[['6th grade: Negative numbers',M(C6,'cc-6th-negative-number-topic')],['7th grade: Integers: add and subtract',M(C7,'cc-7th-negative-numbers-add-and-subtract')],['7th grade: Negatives: multiply and divide',M(C7,'cc-7th-negative-numbers-multiply-and-divide')]]},
+    equations:{label:'Expressions and equations',how:'Schools teach an equation as a balance: whatever you do to one side, you do to the other.',steps:['Draw a balance or scale with the equation on it.','Ask: “What’s the first step to get x by itself?”','Plug the answer back in to check it.'],say:'“How can you check if that’s right?”',avoid:'Doing the steps for them. Ask the next question instead.',links:[['6th grade: Equations and inequalities',M(C6,'cc-6th-equations-and-inequalities')],['7th grade: Expressions, equations and inequalities',M(C7,'cc-7th-variables-expressions')],['8th grade: Solving equations',M(C8,'cc-8th-solving-equations')]]},
+    fractions:{label:'Fractions and decimals (still shaky)',how:'Gaps with fractions from earlier grades often show up here. Filling the gap makes the new math easier.',steps:['Ask them to explain one fraction problem from their homework out loud.','Use measuring cups or money to make it real.','Practice the earlier skill a few minutes before the new homework.'],say:'“Show me with a picture.”',avoid:'Saying “you should know this by now.”',links:[['5th grade: Add and subtract fractions',M(C5,'imp-fractions-3')],['6th grade: Arithmetic with rational numbers',M(C6,'cc-6th-arithmetic-operations')],['7th grade: Rational numbers',M(C7,'x6b17ba59:rational-numbers-addition-and-subtraction')]]}
+  },
+  hs:{
+    equations:{label:'Solving equations',how:'Teachers show each step on both sides of the equals sign and expect scholars to explain why.',steps:['Have them talk through one problem step by step.','Ask “why” for each step, not just “what.”','Check the answer by putting it back in the equation.'],say:'“What did you do to both sides?”',avoid:'Showing your own method if it’s different from class.',links:[['Algebra 1: Solving equations and inequalities',M(AL,'x2f8bb11595b61c86:solve-equations-inequalities')],['8th grade: Solving equations (review)',M(C8,'cc-8th-solving-equations')]]},
+    linear:{label:'Graphs and linear equations',how:'Schools connect tables, graphs and equations: slope is how much y changes when x goes up by 1.',steps:['Make a table of x and y values together.','Plot the points and see if they make a line.','Ask: “How much does y go up each time?”'],say:'“What does the slope mean in this problem?”',avoid:'Memorizing y = mx + b without what it means.',links:[['Algebra 1: Linear equations and graphs',M(AL,'x2f8bb11595b61c86:linear-equations-graphs')],['Algebra 1: Forms of linear equations',M(AL,'x2f8bb11595b61c86:forms-of-linear-equations')]]},
+    quadratics:{label:'Quadratics and factoring',how:'Schools use area models and patterns to multiply and factor, then connect them to graphs.',steps:['Have them redo one example from notes without looking.','Ask them to check by multiplying the factors back out.','Circle steps that don’t make sense to ask the teacher.'],say:'“Can you check it by multiplying back?”',avoid:'Searching answers online without the steps.',links:[['Algebra 1: Multiplying and factoring',M(AL,'x2f8bb11595b61c86:quadratics-multiplying-factoring')],['Algebra 1: Quadratic functions and equations',M(AL,'x2f8bb11595b61c86:quadratic-functions-equations')]]},
+    geometry:{label:'Geometry and triangles',how:'Schools use drawings and reasoning. Scholars must explain why something is true, not just the answer.',steps:['Have them redraw the figure and label what they know.','Ask: “What do you know about these angles or sides?”','Talk through the reasons out loud before writing.'],say:'“How do you know that’s true?”',avoid:'Skipping the drawing.',links:[['Geometry: Congruence',M(GE,'hs-geo-congruence')],['Geometry: Right triangles and trigonometry',M(GE,'hs-geo-trig')],['Geometry: Similarity',M(GE,'hs-geo-similarity')]]}
+  }
+};
+function lgSubject(){const c=lgState.concern;return c==='reading'?'read':c==='math'?'math':lgState.subject}
+function lgSkill(){const s=lgSubject(),b=lgState.band;if(!s||!lgState.skill)return null;return s==='read'?LG_READ_SKILLS[lgState.skill]:(LG_MATH[b]||{})[lgState.skill]||null}
+function lgSkillHTML(){
+  const b=lgState.band,s=lgSubject(),chip=(attr,val,label,on)=>`<button type="button" class="lgChip${on?' on':''}" ${attr}="${val}" aria-pressed="${on?'true':'false'}">${label}</button>`;
+  let h=`<section class="lgSkill" id="lgSkill"><h3><span class="lgNum green">4</span>Find the exact skill · 5 minutes</h3>`;
+  if(lgState.concern!=='reading'&&lgState.concern!=='math')h+=`<p>Which subject is hardest right now?</p><div class="lgChips">${chip('data-lg-subject','read','Reading',s==='read')}${chip('data-lg-subject','math','Math',s==='math')}</div>`;
+  if(s==='read')h+=`<p class="lgCheck">Have your scholar read one page out loud from something they read for school. Then ask, “What was that about?” <strong>What did you notice most?</strong></p><div class="lgSkillOpts">${Object.entries(LG_READ_SKILLS).map(([k,v])=>`<button type="button" class="lgOpt${k===lgState.skill?' on':''}" data-lg-skill="${k}" aria-pressed="${k===lgState.skill}"><strong>${v.label}</strong><span>${v.sees}</span></button>`).join('')}</div>`;
+  if(s==='math')h+=`<p class="lgCheck">Ask your scholar to show you tonight’s homework or a recent test. Try one problem together. <strong>Which kind of problem is it?</strong></p><div class="lgSkillOpts">${Object.entries(LG_MATH[b]).map(([k,v])=>`<button type="button" class="lgOpt${k===lgState.skill?' on':''}" data-lg-skill="${k}" aria-pressed="${k===lgState.skill}"><strong>${v.label}</strong></button>`).join('')}</div>`;
+  if(s)h+=`<p class="lgSmall">Not sure? Use the teacher note in step 2 to ask which skill to work on.</p>`;
+  h+=`</section>`;
+  const k=lgSkill();if(!k)return h;
+  const p=s==='read'?k.practice(b):{links:k.links};
+  h+=`<section class="lgLesson" id="lgLesson" tabindex="-1"><h3><span class="lgNum green">5</span>Learn how to help · ${k.label}</h3>
+   <div class="lgLessonGrid"><div><p class="lgLabel">How school teaches it</p><p>${k.how}</p><p class="lgLabel">Try it together</p><ol>${k.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+   <div class="lgSayBox"><p class="lgLabel">Say this</p><p class="lgSay">${k.say}</p><p class="lgLabel">Try not to</p><p class="lgAvoid">${k.avoid}</p></div></div>
+   ${s==='math'?'<p class="lgSmall"><strong>Stuck on the facts underneath</strong> (like 7 × 8 or 9 + 6)? Spend 5 minutes on those first. They make every bigger problem easier.</p>':''}</section>
+  <section class="lgPractice"><div><h3><span class="lgNum green">6</span>Practice that skill · 15 minutes, twice a week</h3><p>${p.links.length?'Open the one that matches your scholar’s grade. Sit together the first few times. Stuck? Watch the short video together. Don’t give the answer.':''}</p>${p.note?`<p class="lgPracticeNote">${p.note}</p>`:''}</div>${p.links.length?`<div class="lgKhanBox"><span>FREE ON KHAN ACADEMY</span>${p.links.map(([l,u])=>`<a class="lgKhan" href="${u}" target="_blank" rel="noopener">${l} <span aria-hidden="true">↗</span></a>`).join('')}<small>Spanish: <a href="https://es.khanacademy.org/" target="_blank" rel="noopener">es.khanacademy.org</a></small></div>`:''}</section>`;
+  return h;
+}
+/* ---- end skill check ---- */
 /* ---- end learning guided answer ---- */
 
 function renderHelp(cat=null,term='',limit=6){
@@ -1188,7 +1285,7 @@ $('#helpResults').innerHTML=list.slice(0,limit).map(resourceCard).join('');let m
 $('#noHelp').hidden=true;$$('.needBtn').forEach(b=>b.classList.toggle('active',b.dataset.need===cat));
 $$('[data-help-step]').forEach(b=>b.onclick=()=>chooseHelpStep(cat,b.dataset.helpStep));
 if(cat==='learning'&&!q&&!(LG[lgState.concern]&&lgState.band)){$('#helpResults').innerHTML='';const mh=$('#helpMore');mh.hidden=true;mh.innerHTML='';}
-let clear=$('#clearHelpInline');if(clear)clear.onclick=()=>{$('#resourceSearch').value='';helpLimit=6;activeHelpStep='';lgState={concern:'',band:'',es:false,helped:''};renderHelp()}}
+let clear=$('#clearHelpInline');if(clear)clear.onclick=()=>{$('#resourceSearch').value='';helpLimit=6;activeHelpStep='';lgState={concern:'',band:'',es:false,helped:'',subject:'',skill:''};renderHelp()}}
 function goNeed(id){activeHelpStep='';showView('help');renderHelp(id,'');setTimeout(()=>$('#helpResultsWrap').scrollIntoView({behavior:'smooth',block:'start'}),200)}
 $('#homeStages').innerHTML=stages.map(([id,t,h,p])=>`<article class="stageCard"><p class="eyebrow">${t}</p><h3>${h}</h3><p>${p}</p><button type="button" data-stage="${id}">Explore this stage →</button></article>`).join('');
 const topicIcons={"learning": "✦", "attendance": "✓", "transportation": "↗", "basic": "⌂", "special": "♡", "early": "◌", "wellness": "☀", "future": "→", "technology": "▣", "enrollment": "+", "safety": "◇", "engagement": "◎", "secondary": "↗", "language": "文", "summer": "☼", "community": "?"}; const quickNeedIds=['learning','attendance','transportation','basic','special','early']; function renderNeedTiles(all=false){let list=all?needs:needs.filter(([id])=>quickNeedIds.includes(id)); $('#needGrid').innerHTML=list.map(([id,label])=>`<button type="button" class="needBtn" data-need="${id}"><span class="topicIcon">${topicIcons[id]||'•'}</span><span class="topicLabel">${label.replace(/^Help my scholar with |^Get help with |^Find help with |^Understand an |^Find preschool or support for a /,'')}</span></button>`).join('');} renderNeedTiles(false);
