@@ -289,6 +289,45 @@ body:not(.puScrolled) .homeBtn,body:not(.puScrolled) .feedbackFab{opacity:0;poin
 </style>
 <script>(function(){function fit(){var h=document.querySelector('.siteHeader');if(!h)return;var p=getComputedStyle(h).position;var v=(p==='sticky'||p==='fixed')?Math.round(h.getBoundingClientRect().height):0;document.documentElement.style.setProperty('--puHdr',v+'px')}addEventListener('resize',fit);addEventListener('load',fit);document.addEventListener('DOMContentLoaded',fit)})();</script>
 <link rel="icon" href="favicon.png">
+<style id="learnGuideCss">
+.lgWrap{display:flex;flex-direction:column;gap:22px;margin-bottom:8px}
+.lgPick{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px 30px}
+.lgPick h2,.lgAnswer h2{margin:0 0 8px;color:var(--navy);font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.15}
+.lgPick>p{margin:0 0 16px;color:var(--muted);font-size:1.05rem}
+.lgChips,.lgBands{display:flex;flex-wrap:wrap;gap:10px}
+.lgBands{margin-top:14px;align-items:center}.lgBands span{font-weight:700;margin-right:4px}
+.lgChip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:11px 18px;font:inherit;font-weight:600;font-size:1rem;cursor:pointer;min-height:44px}
+.lgChip:hover{border-color:var(--navy)}.lgChip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.lgBands .lgChip{border-radius:12px;padding:9px 14px}.lgBands .lgChip.on{background:#e7f6f2;border-color:#087864;color:#0b6b58}
+.lgHint{margin:16px 0 0;color:#0b6b58;font-weight:700}
+.lgAnswer{outline:none;scroll-margin-top:90px}.lgGreen{color:#087864!important}
+.lgIntro{margin:0 0 18px;color:var(--muted);font-size:1.05rem;max-width:62ch}
+.lgSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lgCard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.lgCard h3,.lgPractice h3{display:flex;align-items:center;gap:10px;margin:0;font-size:1.12rem;color:var(--ink)}
+.lgCard p{margin:0;line-height:1.5}.lgCard ol,.lgCard ul,.lgPractice ol{margin:0;padding-left:20px;line-height:1.55;display:flex;flex-direction:column;gap:5px}
+.lgNum{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.lgNum.orange{background:#b84a1c}.lgNum.green{background:#087864}
+.lgNotice{background:#e7f6f2;border-radius:12px;padding:11px 13px;color:#0b5a4a;font-size:.96rem}
+.lgNote{border:1.5px dashed #9fb4c7;border-radius:12px;padding:13px;background:#f6f8fa;line-height:1.55}
+.lgBtns{display:flex;flex-wrap:wrap;gap:8px}
+.lgBtn{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:11px 15px;font:inherit;font-weight:700;font-size:.96rem;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.lgBtn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.lgBtn.gold{background:#f4b942;color:#17212b}.lgBtn.line{background:transparent;color:#fff;border:1.5px solid #fff}
+.lgBtn:hover{filter:brightness(1.08)}
+.lgStatus{min-height:1.2em;color:#0b6b58;font-weight:700;font-size:.92rem}
+.lgLink{border:0;background:none;padding:0;color:var(--action);font:inherit;font-weight:700;text-align:left;cursor:pointer;text-decoration:underline}
+.lgPractice{margin-top:16px;background:#fff;border:2px solid #087864;border-radius:18px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.lgPractice>div:first-child{flex:1 1 360px;display:flex;flex-direction:column;gap:10px}.lgPractice p{margin:0;color:var(--muted);line-height:1.5}
+.lgKhanBox{flex:1 1 260px;background:#e7f6f2;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:9px}
+.lgKhanBox>span{font-size:.78rem;font-weight:800;letter-spacing:.08em;color:#0b5a4a}
+.lgKhan{display:flex;justify-content:space-between;align-items:center;background:#087864;color:#fff!important;text-decoration:none;border-radius:10px;padding:11px 14px;font-weight:700;min-height:44px;box-sizing:border-box}
+.lgKhan:hover{background:#06604f}.lgKhanBox small{color:#0b5a4a;font-size:.9rem}.lgKhanBox small a{color:#0b5a4a}
+.lgSave{margin-top:16px;background:var(--navy);color:#fff;border-radius:18px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.lgSave>div:first-child{display:flex;flex-direction:column;gap:3px}.lgSave span{color:#d5e1eb}
+.lgHelped{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}.lgHelped span{color:var(--muted)}
+@media(max-width:900px){.lgSteps{grid-template-columns:1fr}.lgPick{padding:22px 18px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -995,6 +1034,116 @@ function directResourceScore(r,direct,q){
   if(r.local) score+=1;
   return score;
 }
+/* ---- Learning guided answer (Option A) ---- */
+const LG_BANDS=[['prek2','PreK–2'],['g35','Grades 3–5'],['ms','Middle school'],['hs','High school']];
+const LG_KHAN={
+  read:{prek2:[['Khan Academy Kids app (ages 2–8)','https://www.khanacademy.org/kids'],['2nd grade reading','https://www.khanacademy.org/ela/cc-2nd-reading-vocab']],
+        g35:[['3rd grade reading','https://www.khanacademy.org/ela/cc-3rd-reading-vocab'],['4th grade reading','https://www.khanacademy.org/ela/4th-grade-reading-and-vocab'],['5th grade reading','https://www.khanacademy.org/ela/5th-grade-reading-and-vocab']],
+        ms:[['6th grade reading','https://www.khanacademy.org/ela/new-6th-grade-reading-and-vocabulary'],['7th grade reading','https://www.khanacademy.org/ela/7th-grade-reading-and-vocabulary'],['8th grade reading','https://www.khanacademy.org/ela/8th-grade-reading-and-vocabulary']],
+        hs:[['9th grade reading','https://www.khanacademy.org/ela/9th-grade-reading-and-vocabulary'],['10th grade reading','https://www.khanacademy.org/ela/10th-grade-reading-and-vocabulary']]},
+  math:{prek2:[['Khan Academy Kids app (ages 2–8)','https://www.khanacademy.org/kids'],['1st grade math','https://www.khanacademy.org/math/cc-1st-grade-math'],['2nd grade math','https://www.khanacademy.org/math/cc-2nd-grade-math']],
+        g35:[['3rd grade math','https://www.khanacademy.org/math/cc-third-grade-math'],['4th grade math','https://www.khanacademy.org/math/cc-fourth-grade-math'],['5th grade math','https://www.khanacademy.org/math/cc-fifth-grade-math']],
+        ms:[['6th grade math','https://www.khanacademy.org/math/cc-sixth-grade-math'],['7th grade math','https://www.khanacademy.org/math/cc-seventh-grade-math'],['8th grade math','https://www.khanacademy.org/math/cc-eighth-grade-math']],
+        hs:[['Algebra 1','https://www.khanacademy.org/math/algebra'],['Geometry','https://www.khanacademy.org/math/geometry'],['Algebra 2','https://www.khanacademy.org/math/algebra2']]}
+};
+const LG={
+  reading:{label:'Reading feels hard',topic:'reading',title:'Reading feels hard',keys:['reading','literacy','library','book'],practice:['read'],
+    intro:{prek2:'Young readers grow at very different speeds. Short, happy reading time at home matters more than long sessions.',g35:'This is common in grades 3–5, when reading shifts from learning to read to reading to learn. You don’t need to be a teacher to help.',ms:'Middle school texts get longer and harder. Many scholars who read fine before start to struggle here, and it can be fixed.',hs:'High school reading is heavy across every class. A reading struggle can look like a problem in science or history.'},
+    tonight:{prek2:['Read a picture book together and let them turn the pages.','Point to words as you read. Stop to ask, “What do you see?”','Play a sound game: “What starts with the same sound as ball?”','Stop while it’s still fun.'],
+      g35:['Let them pick anything to read: a comic, a recipe, game directions.','Take turns reading pages out loud.','Ask one question: “What do you think happens next?”','Stop while it’s still fun.'],
+      ms:['Ask what they’re reading in class and read the first page together.','Let them read on their own, then tell you what happened in two sentences.','If a word stops them, figure it out together from the sentence around it.'],
+      hs:['Ask which class has the hardest reading right now.','Have them skim headings and bold words first, then read one section.','Ask them to explain it to you in their own words, like you know nothing.']},
+    notice:'Is it figuring out the words, reading slowly, or understanding what they read? That tells the teacher a lot.',
+    note:'Hi, I’ve noticed reading is getting harder for [name]. At home I see [what you noticed]. What are you seeing in class, and what can I do at home that matches what you’re working on?',
+    noteEs:'Hola, he notado que leer se le está haciendo más difícil a [nombre]. En casa veo que [lo que usted notó]. ¿Qué está viendo usted en clase y qué puedo hacer en casa que vaya de acuerdo con lo que están trabajando?',
+    signs:['They still avoid reading or get upset','Their reading scores or grades aren’t moving','Reading is making other subjects harder'],
+    ask:'Can we look at [name]’s reading data together and talk about extra reading help at school?',eval:true},
+  math:{label:'Math homework is a struggle',topic:'math',title:'Math homework is a struggle',keys:['math'],practice:['math'],
+    intro:{prek2:'Early math is about counting, shapes and patterns. Everyday play builds it better than worksheets.',g35:'Math in grades 3–5 moves fast: multiplication, fractions, word problems. Struggling with one skill can make the next one feel impossible.',ms:'Middle school math builds toward algebra. Gaps from earlier grades often show up here as frustration.',hs:'High school math courses build on each other. Getting help early in a unit keeps a small gap from growing.'},
+    tonight:{prek2:['Count things together: stairs, snacks, cars on the street.','Sort laundry or toys by color or size.','Ask “How many more do we need?” while setting the table.'],
+      g35:['Shrink the task: do 3 problems, take a 2-minute break, then 3 more.','Ask them to teach you one problem: “Show me how your teacher does it.”','Stop at 20 minutes and write a note to the teacher about where they got stuck.'],
+      ms:['Ask them to find one example in their notes that looks like the homework.','Work the example together before trying the homework problem.','If they’re stuck for more than 10 minutes, move on and circle it for the teacher.'],
+      hs:['Ask what the unit is about and when the next test is.','Have them redo one class example without looking, then check it.','Circle problems they can’t do. Those are the questions to bring to the teacher or tutoring.']},
+    notice:'Is it one kind of problem, the steps, or the math facts underneath? If they can’t show you how the teacher does it, the gap is the lesson, not effort.',
+    note:'Hi, math homework has been very stressful for [name]. It takes about [time] and usually gets stuck on [type of problem]. Can you tell me what skill they’re working on, and one thing we can practice at home?',
+    noteEs:'Hola, la tarea de matemáticas ha sido muy estresante para [nombre]. Le toma como [tiempo] y casi siempre se atora en [tipo de problema]. ¿Me puede decir qué destreza están practicando y una cosa que podamos practicar en casa?',
+    signs:['Homework still ends in tears most nights','Quiz and test scores keep dropping','They say “I’m just bad at math”'],
+    ask:'Can we look at [name]’s math data together and talk about extra math help at school?',eval:false},
+  grades:{label:'Grades are slipping',topic:'grades and catching up',title:'Grades are slipping',keys:['grade','parentvue','homework','tutor'],practice:['read','math'],
+    intro:{prek2:'At this age, “grades” are really progress notes. Ask the teacher which skills to focus on at home.',g35:'A slip in grades usually has a reason you can find: a hard skill, missing work, or something else going on.',ms:'Middle school brings more teachers and more assignments. Slipping grades are often about missing work and organization.',hs:'High school grades count toward credits and graduation. Catching a slip early gives your scholar time to recover.'},
+    tonight:{prek2:['Look at the latest progress report together.','Ask what they like most at school and what feels hard.','Pick one skill from the report to play with this week.'],
+      g35:['Open ParentVUE together and look at recent grades.','Ask: “Which class feels hardest right now? Why?”','Make a simple homework spot and time for this week.'],
+      ms:['Open ParentVUE together and look for missing assignments.','Make a short list: what’s missing, what’s due next.','Pick one missing assignment to finish tonight.'],
+      hs:['Open ParentVUE together and check each class grade and missing work.','Ask which class they’re most worried about.','Help them email that teacher to ask how to catch up.']},
+    notice:'Is it missing work, low test scores, or one class? Each needs a different fix.',
+    note:'Hi, I noticed [name]’s grade in [class] has dropped. Is it missing work, test scores, or something else? What is the best way for them to catch up?',
+    noteEs:'Hola, noté que la calificación de [nombre] en [clase] ha bajado. ¿Es por trabajos que faltan, calificaciones de exámenes u otra cosa? ¿Cuál es la mejor manera de ponerse al día?',
+    signs:['Grades keep dropping after a few weeks','They’re falling behind in more than one class','They seem down, worried or checked out'],
+    ask:'Can we meet to make a catch-up plan together, and is there tutoring or extra help available?',eval:false},
+  behind:{label:'The teacher says they’re behind',topic:'catching up',title:'The teacher says they’re behind',keys:['reading','math','tutor','teacher','learning'],practice:['read','math'],
+    intro:{prek2:'Hearing this can be scary. At this age, early help works especially well.',g35:'“Behind” can mean a lot of things. Your first job is to find out exactly which skill, and what the school is already doing.',ms:'Many middle schoolers have a gap from earlier grades. The school can help find it and fill it.',hs:'In high school, being behind can affect credits. Ask what the plan is and how you’ll know it’s working.'},
+    tonight:{prek2:['Read together for 10 minutes and count things you see.','Ask your scholar what they enjoy doing at school.','Write down your questions for the teacher.'],
+      g35:['Ask your scholar what feels hard in class.','Write down what you see at home with reading and math.','Bring those notes when you talk with the teacher.'],
+      ms:['Ask your scholar which class feels hardest and why.','Look at recent grades and work together.','Write down your questions for the teacher.'],
+      hs:['Ask your scholar which class they’re worried about.','Check grades and credits in ParentVUE together.','Write down your questions for the counselor or teacher.']},
+    notice:'Write down what you see at home. You know your scholar best, and your notes help the school.',
+    note:'Hi, thank you for letting me know [name] is behind. Which skills exactly? What support are they getting at school, and how will we know it’s working? What can I do at home?',
+    noteEs:'Hola, gracias por avisarme que [nombre] está atrasado(a). ¿En qué destrezas exactamente? ¿Qué apoyo está recibiendo en la escuela y cómo sabremos que está funcionando? ¿Qué puedo hacer en casa?',
+    signs:['You haven’t heard about a plan or progress','The extra help isn’t making a difference','Other parts of school are getting harder too'],
+    ask:'Can we review [name]’s progress data together, and what is the next step if this support isn’t enough?',eval:true},
+  ontrack:{label:'I’m not sure they’re on track',topic:'staying on track',title:'Is my scholar on track?',keys:['parentvue','grade','learning','standards'],practice:['read','math'],
+    intro:{prek2:'On track at this age means growing in talking, listening, early reading and counting, not perfect worksheets.',g35:'By the end of grade 3, scholars should be reading to learn. In grades 4–5, math builds to fractions and multi-step problems.',ms:'On track in middle school means passing core classes, turning in work and building toward algebra and longer reading.',hs:'On track in high school means earning credits each year toward graduation and planning for what comes next.'},
+    tonight:{prek2:['Ask your scholar to tell you a story about their day.','Count, sort and read together during everyday chores.','Look at the last progress report together.'],
+      g35:['Open ParentVUE together and look at reading and math grades.','Ask: “What are you learning in math right now?”','Have them read a page out loud and tell you about it.'],
+      ms:['Check grades and missing work in ParentVUE together.','Ask which class is easiest and which is hardest.','Look at their planner or assignment list for the week.'],
+      hs:['Check grades and credits in ParentVUE together.','Ask what they want to do after high school.','Plan a short check-in with the school counselor.']},
+    notice:'Grades show part of the picture. The teacher can share test results and what your scholar is doing well.',
+    note:'Hi, I want to make sure [name] is on track this year. How are they doing in reading and math compared to grade level? What should we focus on at home?',
+    noteEs:'Hola, quiero asegurarme de que [nombre] va por buen camino este año. ¿Cómo va en lectura y matemáticas comparado con su grado? ¿En qué debemos enfocarnos en casa?',
+    signs:['The teacher or reports show they’re below grade level','Grades don’t match what you see at home','You still aren’t sure after talking with the teacher'],
+    ask:'Can you show me [name]’s latest reading and math results and explain what they mean?',eval:false}
+};
+let lgState={concern:'',band:'',es:false,helped:''};
+function lgEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function lgPlanText(){const c=LG[lgState.concern],b=lgState.band;if(!c||!b)return '';const band=LG_BANDS.find(x=>x[0]===b)[1];
+  return `Parent University plan: ${c.title} (${band})\n\nTONIGHT\n${c.tonight[b].map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\nTHIS WEEK: note to the teacher\n${c.note}\n\nIF IT KEEPS HAPPENING, ask for more support if:\n${c.signs.map(s=>'- '+s).join('\n')}\nWhat to ask: “${c.ask}”\n\nPRACTICE TOGETHER: 15 minutes, twice a week on Khan Academy (free).\n\nNeed a person? Family Engagement: 616-819-7226`}
+function learnGuideHTML(){
+  const c=LG[lgState.concern],b=lgState.band;
+  const chip=(attr,val,label,on)=>`<button type="button" class="lgChip${on?' on':''}" ${attr}="${val}" aria-pressed="${on?'true':'false'}">${label}</button>`;
+  let h=`<div class="lgWrap"><div class="lgPick"><p class="eyebrow">READING, MATH &amp; LEARNING</p><h2>What’s happening with your scholar?</h2><p>Pick what sounds most like your family right now, and your scholar’s age.</p>
+  <div class="lgChips" role="group" aria-label="What is happening">${Object.entries(LG).map(([k,v])=>chip('data-lg-concern',k,v.label,k===lgState.concern)).join('')}</div>
+  <div class="lgBands" role="group" aria-label="Scholar age"><span>Age:</span>${LG_BANDS.map(([k,l])=>chip('data-lg-band',k,l,k===b)).join('')}</div>`;
+  if(!c||!b){h+=`<p class="lgHint" aria-live="polite">${!c&&!b?'Choose one of each to see your answer.':!c?'Now choose what’s happening.':'Now choose your scholar’s age.'}</p></div></div>`;return h}
+  const band=LG_BANDS.find(x=>x[0]===b)[1];
+  const note=lgState.es?c.noteEs:c.note;
+  const khan=c.practice.map(s=>LG_KHAN[s][b].map(([l,u])=>`<a class="lgKhan" href="${u}" target="_blank" rel="noopener">${l} <span aria-hidden="true">↗</span></a>`).join('')).join('');
+  h+=`</div><div class="lgAnswer" id="lgAnswer" tabindex="-1"><p class="eyebrow lgGreen">YOUR ANSWER · ${band.toUpperCase()}</p><h2>${c.title}: here’s what to do</h2><p class="lgIntro">${c.intro[b]}</p>
+  <div class="lgSteps">
+   <section class="lgCard"><h3><span class="lgNum">1</span>Tonight · 10 minutes</h3><ol>${c.tonight[b].map(s=>`<li>${s}</li>`).join('')}</ol><p class="lgNotice"><strong>Notice:</strong> ${c.notice}</p></section>
+   <section class="lgCard"><h3><span class="lgNum">2</span>This week · talk to the teacher</h3><p>Send a short note. Here are words you can use:</p><div class="lgNote" lang="${lgState.es?'es':'en'}">“${note}”</div><div class="lgBtns"><button type="button" class="lgBtn" data-lg-copy>Copy message</button><button type="button" class="lgBtn ghost" data-lg-lang aria-pressed="${lgState.es?'true':'false'}">${lgState.es?'In English':'En español'}</button></div><p class="lgStatus" aria-live="polite"></p></section>
+   <section class="lgCard"><h3><span class="lgNum orange">3</span>If it keeps happening</h3><p>Ask for more support if, after a few weeks:</p><ul>${c.signs.map(s=>`<li>${s}</li>`).join('')}</ul><p><strong>What to ask for:</strong> “${c.ask}”</p>${c.eval?`<button type="button" class="lgLink" data-lg-goto="special">You can also ask about an evaluation →</button>`:''}</section>
+  </div>
+  <section class="lgPractice"><div><h3><span class="lgNum green">4</span>Practice together · 15 minutes, twice a week</h3><p>Khan Academy is free, with short lessons and practice that checks answers right away. Sit with your scholar the first few times.</p><ol><li>Open their grade and pick one short lesson or passage.</li><li>Your scholar works; you ask, “How did you know?”</li><li>Stuck? Watch the short video together. Don’t give the answer.</li></ol></div><div class="lgKhanBox"><span>FREE ON KHAN ACADEMY</span>${khan}<small>Spanish: <a href="https://es.khanacademy.org/" target="_blank" rel="noopener">es.khanacademy.org</a></small></div></section>
+  <div class="lgSave"><div><strong>Save this plan</strong><span>Keep the steps on your phone or print them.</span></div><div class="lgBtns"><a class="lgBtn gold" href="sms:?&body=${encodeURIComponent(lgPlanText())}">Text it to me</a><a class="lgBtn line" href="mailto:?subject=${encodeURIComponent('My Parent University plan')}&body=${encodeURIComponent(lgPlanText())}">Email it</a><button type="button" class="lgBtn line" data-lg-print>Print</button></div></div>
+  <div class="lgHelped"><strong>Did this help?</strong><button type="button" class="lgChip${lgState.helped==='yes'?' on':''}" data-lg-helped="yes">Yes</button><button type="button" class="lgChip${lgState.helped==='no'?' on':''}" data-lg-helped="no">Not yet: talk to a person</button>${lgState.helped==='yes'?'<span>Glad it helped. Come back any time.</span>':lgState.helped==='no'?'<span>Call Family Engagement at <a href="tel:6168197226">616-819-7226</a>. We can walk through this with you, in your language.</span>':''}</div></div></div>`;
+  return h;
+}
+function lgRerender(focusAnswer){const y=window.scrollY;renderHelp('learning','',6);window.scrollTo(0,y);if(focusAnswer){const a=document.getElementById('lgAnswer');if(a){a.focus({preventScroll:true});a.scrollIntoView({behavior:'smooth',block:'start'});}}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-lg-concern],[data-lg-band],[data-lg-copy],[data-lg-lang],[data-lg-print],[data-lg-helped],[data-lg-goto]');if(!t)return;
+  if(t.dataset.lgConcern!==undefined){const had=lgState.concern&&lgState.band;lgState.concern=t.dataset.lgConcern;lgState.helped='';lgRerender(!had&&lgState.band);return}
+  if(t.dataset.lgBand!==undefined){const had=lgState.concern&&lgState.band;lgState.band=t.dataset.lgBand;lgState.helped='';lgRerender(!had&&lgState.concern);return}
+  if(t.hasAttribute('data-lg-lang')){lgState.es=!lgState.es;lgRerender(false);return}
+  if(t.dataset.lgHelped){lgState.helped=t.dataset.lgHelped;lgRerender(false);return}
+  if(t.dataset.lgGoto){activeHelpStep='';renderHelp(t.dataset.lgGoto,'',6);document.getElementById('helpAnswer')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.hasAttribute('data-lg-copy')){const c=LG[lgState.concern];const txt=lgState.es?c.noteEs:c.note;const st=t.closest('.lgCard').querySelector('.lgStatus');
+    const done=()=>{if(st)st.textContent='Copied. Paste it into an email, text or ParentVUE message.'};
+    const fallback=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(err){if(st)st.textContent='Select the message above and copy it.'}ta.remove()};
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done,fallback)}else fallback();return}
+  if(t.hasAttribute('data-lg-print')){const w=window.open('','_blank');if(!w){window.print();return}const body=lgEsc(lgPlanText()).replace(/\n/g,'<br>');w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>My Parent University plan</title><style>body{font-family:Arial,sans-serif;font-size:14pt;line-height:1.5;margin:40px;color:#17324d}</style></head><body>${body}</body></html>`);w.document.close();w.focus();w.print();return}
+});
+/* ---- end learning guided answer ---- */
+
 function renderHelp(cat=null,term='',limit=6){
 activeNeed=cat;helpLimit=limit;let q=term.trim().toLowerCase();const direct=getDirectAnswer(term);if(!cat&&direct)cat=direct.cat;if(!cat&&q)cat=inferCat(q);activeNeed=cat;
 if(cat!==activeNeed)activeHelpStep='';
@@ -1013,6 +1162,7 @@ if(q && !list.length){
   list=resources.filter(r=>r.featured||r.local).sort((a,b)=>resourceScore(b,null,'')-resourceScore(a,null,'')).slice(0,6);
 }
 let g=cat?helpGuidance[cat]:null;let detail=g&&activeHelpStep?getStepDetail(cat,activeHelpStep):null;
+if(cat==='learning'&&!q&&LG[lgState.concern])detail={keys:LG[lgState.concern].keys};
 if(direct){
   const pool=resources.filter(r=>(r.c||[]).includes(direct.cat)||r.t===direct.start);
   list=pool.map(r=>({r,s:directResourceScore(r,direct,term)})).filter(x=>x.s>4||x.r.t===direct.start).sort((a,b)=>b.s-a.s||resourceScore(b.r,direct.cat,q)-resourceScore(a.r,direct.cat,q)).slice(0,8).map(x=>x.r);
@@ -1027,6 +1177,9 @@ let answer=$('#helpAnswer');
 if(direct){
   let starter=list.find(r=>r.t===direct.start)||list[0];
   answer.innerHTML=`<div class="answerHero directAnswerHero"><div><p class="eyebrow">ANSWER TO YOUR QUESTION</p><div class="askedQuestion">${escapeHTML(term)}</div><h2>${escapeHTML(direct.title)}</h2><p class="directAnswerText">${escapeHTML(direct.answer)}</p><div class="nextActions directActions"><strong>What to do next</strong><ol>${direct.actions.map(a=>`<li>${escapeHTML(a)}</li>`).join('')}</ol></div></div>${starter?`<div class="answerStart"><span>BEST FIRST RESOURCE</span><strong>${starter.t}</strong><p>${starter.d}</p>${inlineResourceActionHTML(starter,'Open this resource')}</div>`:''}</div><div class="resultIntro"><div><h3>Resources that support this answer</h3><p class="resourceCount">${list.length} vetted resource${list.length!==1?'s':''} matched to this question.</p></div><button type="button" class="textBtn" id="clearHelpInline">Start over</button></div>`;
+}else if(cat==='learning' && !q){
+  const lc=LG[lgState.concern];
+  answer.innerHTML=learnGuideHTML()+((lc&&lgState.band)?`<div class="resultIntro"><div><h3>Places that can help with ${lc.topic}</h3><p>Free and local options. <span class="resourceCount">${list.length} vetted resource${list.length!==1?'s':''} in this pathway.</span></p></div><button type="button" class="textBtn" id="clearHelpInline">Start over</button></div>`:'');
 }else if(g && !q){
   let starter=(detail&&list.find(r=>r.t===detail.start))||list.find(r=>r.t===g.start)||list[0];
   let note=detail?.note||g.desc;  answer.innerHTML=`<div class="answerHero"><div><p class="eyebrow">BEST MATCH</p><h2>${g.title}</h2><p>${g.desc}</p><div class="answerSteps" role="group" aria-label="Choose what you need help with">${g.steps.map(x=>`<button type="button" data-help-step="${x.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" class="${x===activeHelpStep?'active':''}" aria-pressed="${x===activeHelpStep?'true':'false'}">${x}</button>`).join('')}</div></div>${starter?`<div class="answerStart" aria-live="polite"><span>${activeHelpStep?'YOUR NEXT STEP':'START HERE'}</span><strong>${starter.t}</strong><p>${note}</p>${detail?.actions?`<div class="nextActions"><strong>What to do now</strong><ol>${detail.actions.map(a=>`<li>${a}</li>`).join('')}</ol></div>`:''}${inlineResourceActionHTML(starter,'Open this resource')}</div>`:''}</div><div class="resultIntro"><div><h3>${activeHelpStep?`More help for “${activeHelpStep}”`:'Strong local and trusted options'}</h3><p>Best matches first. <span class="resourceCount">${list.length} vetted resource${list.length!==1?'s':''} in this pathway.</span></p></div><button type="button" class="textBtn" id="clearHelpInline">Start over</button></div>`;
@@ -1034,7 +1187,8 @@ if(direct){
 $('#helpResults').innerHTML=list.slice(0,limit).map(resourceCard).join('');let more=$('#helpMore');if(list.length>limit){const nextLimit=Math.min(list.length,limit+6);more.hidden=false;more.innerHTML=`<button type="button" id="showMoreHelp" data-next-limit="${nextLimit}" data-current-limit="${limit}" aria-expanded="false">See ${Math.min(6,list.length-limit)} more options <span aria-hidden="true">↓</span></button><span class="srOnly" aria-live="polite" id="moreHelpStatus"></span>`;}else{more.hidden=true;more.innerHTML='';}
 $('#noHelp').hidden=true;$$('.needBtn').forEach(b=>b.classList.toggle('active',b.dataset.need===cat));
 $$('[data-help-step]').forEach(b=>b.onclick=()=>chooseHelpStep(cat,b.dataset.helpStep));
-let clear=$('#clearHelpInline');if(clear)clear.onclick=()=>{$('#resourceSearch').value='';helpLimit=6;activeHelpStep='';renderHelp()}}
+if(cat==='learning'&&!q&&!(LG[lgState.concern]&&lgState.band)){$('#helpResults').innerHTML='';const mh=$('#helpMore');mh.hidden=true;mh.innerHTML='';}
+let clear=$('#clearHelpInline');if(clear)clear.onclick=()=>{$('#resourceSearch').value='';helpLimit=6;activeHelpStep='';lgState={concern:'',band:'',es:false,helped:''};renderHelp()}}
 function goNeed(id){activeHelpStep='';showView('help');renderHelp(id,'');setTimeout(()=>$('#helpResultsWrap').scrollIntoView({behavior:'smooth',block:'start'}),200)}
 $('#homeStages').innerHTML=stages.map(([id,t,h,p])=>`<article class="stageCard"><p class="eyebrow">${t}</p><h3>${h}</h3><p>${p}</p><button type="button" data-stage="${id}">Explore this stage →</button></article>`).join('');
 const topicIcons={"learning": "✦", "attendance": "✓", "transportation": "↗", "basic": "⌂", "special": "♡", "early": "◌", "wellness": "☀", "future": "→", "technology": "▣", "enrollment": "+", "safety": "◇", "engagement": "◎", "secondary": "↗", "language": "文", "summer": "☼", "community": "?"}; const quickNeedIds=['learning','attendance','transportation','basic','special','early']; function renderNeedTiles(all=false){let list=all?needs:needs.filter(([id])=>quickNeedIds.includes(id)); $('#needGrid').innerHTML=list.map(([id,label])=>`<button type="button" class="needBtn" data-need="${id}"><span class="topicIcon">${topicIcons[id]||'•'}</span><span class="topicLabel">${label.replace(/^Help my scholar with |^Get help with |^Find help with |^Understand an |^Find preschool or support for a /,'')}</span></button>`).join('');} renderNeedTiles(false);
