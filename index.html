@@ -336,6 +336,7 @@ body:not(.puScrolled) .homeBtn,body:not(.puScrolled) .feedbackFab{opacity:0;poin
 .lgOpt.on{border:2px solid #087864;background:#e7f6f2}.lgOpt.on span{color:#0b5a4a}
 .lgSmall{color:var(--muted);font-size:.95rem}
 .lgLesson{border:2px solid #087864}
+.lgLesson.lgWaiting{border:1.5px dashed #9fb4c7}.lgNum.grey{background:#8193a5}
 .lgLessonGrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
 .lgLessonGrid ol{margin:0 0 4px;padding-left:20px;line-height:1.55;display:flex;flex-direction:column;gap:5px}
 .lgLabel{font-size:.8rem!important;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0b5a4a;margin:6px 0 4px!important}
@@ -1229,7 +1230,10 @@ function lgSkillHTML(){
   if(s==='math')h+=`<p class="lgCheck">Ask your scholar to show you tonight’s homework or a recent test. Try one problem together. <strong>Which kind of problem is it?</strong></p><div class="lgSkillOpts">${Object.entries(LG_MATH[b]).map(([k,v])=>`<button type="button" class="lgOpt${k===lgState.skill?' on':''}" data-lg-skill="${k}" aria-pressed="${k===lgState.skill}"><strong>${v.label}</strong></button>`).join('')}</div>`;
   if(s)h+=`<p class="lgSmall">Not sure? Use the teacher note in step 2 to ask which skill to work on.</p>`;
   h+=`</section>`;
-  const k=lgSkill();if(!k)return h;
+  const k=lgSkill();
+  if(!k){const subs=s?[s]:['read','math'];const links=subs.flatMap(x=>LG_KHAN[x][b]);
+    return h+`<section class="lgLesson lgWaiting"><h3><span class="lgNum grey">5</span>Learn how to help</h3><p>Pick a skill in step 4 to see a short lesson: how school teaches it and how to help at home.</p></section>
+  <section class="lgPractice"><div><h3><span class="lgNum green">6</span>Practice together · 15 minutes, twice a week</h3><p>Start with your scholar’s grade on Khan Academy. Sit together the first few times. Stuck? Watch the short video together. Don’t give the answer.</p><p class="lgSmall">Pick a skill in step 4 and this will point to the exact lessons for it.</p></div><div class="lgKhanBox"><span>FREE ON KHAN ACADEMY</span>${links.map(([l,u])=>`<a class="lgKhan" href="${u}" target="_blank" rel="noopener">${l} <span aria-hidden="true">↗</span></a>`).join('')}<small>Spanish: <a href="https://es.khanacademy.org/" target="_blank" rel="noopener">es.khanacademy.org</a></small></div></section>`}
   const p=s==='read'?k.practice(b):{links:k.links};
   h+=`<section class="lgLesson" id="lgLesson" tabindex="-1"><h3><span class="lgNum green">5</span>Learn how to help · ${k.label}</h3>
    <div class="lgLessonGrid"><div><p class="lgLabel">How school teaches it</p><p>${k.how}</p><p class="lgLabel">Try it together</p><ol>${k.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>
